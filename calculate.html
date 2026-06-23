@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>BMI Buddy - Calculator</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #080f0f;
+            --card-bg: #0d1a1a;
+            --card-inner: #101f1f;
+            --mint-primary: #5eead4;
+            --mint-dim: #2d7a6e;
+            --mint-glow: rgba(94, 234, 212, 0.15);
+            --text-white: #e8f5f3;
+            --text-muted: #4a7a72;
+            --border: #1a3030;
+            --border-active: #2a5050;
+            --pink: #f472b6;
+            --blue: #60a5fa;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image:
+                radial-gradient(ellipse at 20% 50%, rgba(94, 234, 212, 0.04) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(96, 165, 250, 0.03) 0%, transparent 50%);
+            color: var(--text-white);
+            font-family: 'DM Sans', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            padding: 36px;
+            border-radius: 28px;
+            width: 100%;
+            max-width: 460px;
+            box-shadow: 0 0 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(94,234,212,0.05) inset;
+        }
+
+        .header {
+            margin-bottom: 28px;
+        }
+
+        .header h1 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: var(--text-white);
+        }
+
+        .header p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+            font-weight: 400;
+        }
+
+        /* Gender Selector */
+        .gender-group {
+            margin-bottom: 20px;
+        }
+
+        .field-label {
+            font-size: 0.75rem;
+            font-weight: 500;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .gender-toggle {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .gender-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 16px;
+            background: var(--card-inner);
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-muted);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        .gender-btn .icon {
+            font-size: 1.1rem;
+        }
+
+        .gender-btn:hover {
+            border-color: var(--border-active);
+            color: var(--text-white);
+        }
+
+        .gender-btn.active-male {
+            border-color: var(--blue);
+            background: rgba(96, 165, 250, 0.1);
+            color: var(--blue);
+            box-shadow: 0 0 18px rgba(96, 165, 250, 0.12);
+        }
+
+        .gender-btn.active-female {
+            border-color: var(--pink);
+            background: rgba(244, 114, 182, 0.1);
+            color: var(--pink);
+            box-shadow: 0 0 18px rgba(244, 114, 182, 0.12);
+        }
+
+        /* Input Fields */
+        .input-group {
+            margin-bottom: 14px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper input[type="number"] {
+            width: 100%;
+            padding: 12px 48px 12px 16px;
+            background: var(--card-inner);
+            border: 1.5px solid var(--border);
+            color: var(--text-white);
+            border-radius: 12px;
+            font-family: 'DM Mono', monospace;
+            font-size: 0.95rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            outline: none;
+        }
+
+        .input-wrapper input[type="number"]:focus {
+            border-color: var(--mint-dim);
+            box-shadow: 0 0 0 3px var(--mint-glow);
+        }
+
+        .input-unit {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            font-family: 'DM Mono', monospace;
+            pointer-events: none;
+        }
+
+        /* Pregnant Toggle */
+        .pregnant-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            background: var(--card-inner);
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .pregnant-row:hover {
+            border-color: var(--border-active);
+        }
+
+        .pregnant-row.active {
+            border-color: var(--pink);
+            background: rgba(244, 114, 182, 0.07);
+        }
+
+        .pregnant-row input[type="checkbox"] {
+            display: none;
+        }
+
+        .custom-check {
+            width: 20px;
+            height: 20px;
+            border-radius: 6px;
+            border: 1.5px solid var(--border-active);
+            background: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+
+        .pregnant-row.active .custom-check {
+            background: var(--pink);
+            border-color: var(--pink);
+        }
+
+        .custom-check::after {
+            content: '✓';
+            color: #fff;
+            font-size: 0.75rem;
+            font-weight: 700;
+            opacity: 0;
+            transition: opacity 0.15s;
+        }
+
+        .pregnant-row.active .custom-check::after {
+            opacity: 1;
+        }
+
+        .pregnant-label {
+            flex: 1;
+        }
+
+        .pregnant-label strong {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-white);
+        }
+
+        .pregnant-label span {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+            display: block;
+        }
+
+        .pregnant-row.hidden-row {
+            display: none;
+        }
+
+        /* Pregnancy Month Selector */
+        .preg-month-section {
+            display: none;
+            margin-bottom: 20px;
+            animation: fadeSlideIn 0.25s ease;
+        }
+
+        .preg-month-section.visible {
+            display: block;
+        }
+
+        @keyframes fadeSlideIn {
+            from { opacity: 0; transform: translateY(-6px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .month-grid {
+            display: grid;
+            grid-template-columns: repeat(9, 1fr);
+            gap: 6px;
+        }
+
+        .month-btn {
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: var(--card-inner);
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-muted);
+            font-family: 'DM Mono', monospace;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            padding: 4px 0;
+            outline: none;
+        }
+
+        .month-btn .m-num {
+            font-size: 0.85rem;
+            font-weight: 600;
+            line-height: 1;
+        }
+
+        .month-btn .m-tri {
+            font-size: 0.55rem;
+            letter-spacing: 0.02em;
+            margin-top: 2px;
+            opacity: 0.6;
+        }
+
+        .month-btn:hover {
+            border-color: rgba(244, 114, 182, 0.4);
+            color: var(--text-white);
+        }
+
+        .month-btn.selected {
+            border-color: var(--pink);
+            background: rgba(244, 114, 182, 0.12);
+            color: var(--pink);
+            box-shadow: 0 0 14px rgba(244, 114, 182, 0.15);
+        }
+
+        /* Trimester color accents */
+        .month-btn[data-tri="T1"]:not(.selected) { border-color: rgba(251,191,36,0.2); }
+        .month-btn[data-tri="T2"]:not(.selected) { border-color: rgba(167,139,250,0.2); }
+        .month-btn[data-tri="T3"]:not(.selected) { border-color: rgba(244,114,182,0.2); }
+
+        .trimester-legend {
+            display: flex;
+            gap: 14px;
+            margin-top: 10px;
+        }
+
+        .tri-chip {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .tri-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+        }
+
+        /* Calculate Button */
+        .calc-btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--mint-primary);
+            color: #040d0d;
+            border: none;
+            border-radius: 14px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            letter-spacing: 0.02em;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .calc-btn::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(255,255,255,0);
+            transition: background 0.15s;
+        }
+
+        .calc-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 24px rgba(94, 234, 212, 0.3);
+        }
+
+        .calc-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Result */
+        #result-display {
+            margin-top: 20px;
+            display: none;
+        }
+
+        .result-card {
+            background: var(--card-inner);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+        }
+
+        .result-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .bmi-number {
+            font-family: 'DM Mono', monospace;
+            font-size: 2.8rem;
+            font-weight: 500;
+            line-height: 1;
+            color: var(--mint-primary);
+        }
+
+        .bmi-label-pill {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+        }
+
+        .pill-underweight { background: rgba(96,165,250,0.15); color: #60a5fa; border: 1px solid rgba(96,165,250,0.3); }
+        .pill-normal      { background: rgba(94,234,212,0.15); color: #5eead4; border: 1px solid rgba(94,234,212,0.3); }
+        .pill-overweight  { background: rgba(251,191,36,0.15); color: #fbbf24; border: 1px solid rgba(251,191,36,0.3); }
+        .pill-obese       { background: rgba(248,113,113,0.15); color: #f87171; border: 1px solid rgba(248,113,113,0.3); }
+        .pill-pregnant    { background: rgba(244,114,182,0.15); color: #f472b6; border: 1px solid rgba(244,114,182,0.3); }
+
+        /* BMI bar */
+        .bmi-bar-track {
+            height: 6px;
+            background: var(--border);
+            border-radius: 3px;
+            margin-bottom: 6px;
+            position: relative;
+            overflow: visible;
+        }
+
+        .bmi-bar-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .bmi-bar-marker {
+            position: absolute;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 12px;
+            height: 12px;
+            background: var(--text-white);
+            border-radius: 50%;
+            border: 2px solid var(--bg-dark);
+            transition: left 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .bmi-range-note {
+            font-size: 0.73rem;
+            color: var(--text-muted);
+            margin-top: 10px;
+            font-family: 'DM Mono', monospace;
+        }
+
+        /* Info note */
+        .info-note {
+            display: flex;
+            gap: 8px;
+            align-items: flex-start;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: rgba(244, 114, 182, 0.07);
+            border: 1px solid rgba(244, 114, 182, 0.2);
+            margin-top: 12px;
+            font-size: 0.78rem;
+            color: #d4a0b8;
+            line-height: 1.5;
+        }
+
+        /* Dashboard link */
+        .dashboard-link {
+            display: none;
+            margin-top: 14px;
+        }
+
+        .dashboard-link a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: var(--mint-primary);
+            text-decoration: none;
+            border: 1px solid rgba(94, 234, 212, 0.25);
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 0.88rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .dashboard-link a:hover {
+            background: var(--mint-glow);
+            border-color: rgba(94, 234, 212, 0.5);
+        }
+
+        /* Divider */
+        .divider {
+            height: 1px;
+            background: var(--border);
+            margin: 22px 0;
+        }
+
+        /* Custom Dropdowns */
+        .select-field {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--card-inner);
+            border: 1.5px solid var(--border);
+            color: var(--text-white);
+            border-radius: 12px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.95rem;
+            outline: none;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234a7a72' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            background-size: 16px;
+        }
+        .select-field:focus {
+            border-color: var(--mint-dim);
+            box-shadow: 0 0 0 3px var(--mint-glow);
+        }
+
+        /* Allergy Tag-Pills */
+        .allergy-group {
+            margin-bottom: 20px;
+        }
+        .allergy-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .allergy-pill {
+            padding: 8px 14px;
+            border-radius: 20px;
+            background: var(--card-inner);
+            border: 1px solid var(--border);
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .allergy-pill:hover {
+            border-color: var(--border-active);
+            color: var(--text-white);
+        }
+        .allergy-pill.selected {
+            background: rgba(94, 234, 212, 0.12);
+            border-color: var(--mint-primary);
+            color: var(--mint-primary);
+            box-shadow: 0 0 10px rgba(94, 234, 212, 0.15);
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>Hi, Buddy! 👋</h1>
+        <p>Let's calculate your BMI</p>
+    </div>
+
+    <!-- Gender Selection -->
+    <div class="gender-group">
+        <span class="field-label">Biological Sex</span>
+        <div class="gender-toggle">
+            <button class="gender-btn" id="btn-male" onclick="selectGender('male')">
+                <span class="icon">♂</span> Male
+            </button>
+            <button class="gender-btn" id="btn-female" onclick="selectGender('female')">
+                <span class="icon">♀</span> Female
+            </button>
+        </div>
+    </div>
+
+    <!-- Pregnant toggle (female only) -->
+    <div class="pregnant-row hidden-row" id="pregnant-row" onclick="togglePregnant()">
+        <input type="checkbox" id="pregnant">
+        <div class="custom-check" id="custom-check"></div>
+        <div class="pregnant-label">
+            <strong>🤰 Pregnant</strong>
+            <span>Uses adjusted BMI thresholds for pregnancy</span>
+        </div>
+    </div>
+
+    <!-- Pregnancy Month Selector -->
+    <div class="preg-month-section" id="preg-month-section">
+        <span class="field-label">Pregnancy Month</span>
+        <div class="month-grid" id="month-grid">
+            <!-- filled by JS -->
+        </div>
+        <div class="trimester-legend">
+            <div class="tri-chip"><div class="tri-dot" style="background:#fbbf24"></div> 1st Trimester (M1–3)</div>
+            <div class="tri-chip"><div class="tri-dot" style="background:#a78bfa"></div> 2nd Trimester (M4–6)</div>
+            <div class="tri-chip"><div class="tri-dot" style="background:#f472b6"></div> 3rd Trimester (M7–9)</div>
+        </div>
+    </div>
+
+    <!-- Weight & Height & Age -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+        <div class="input-group">
+            <span class="field-label">Weight</span>
+            <div class="input-wrapper">
+                <input type="number" id="weight" placeholder="0.0" min="1" required>
+                <span class="input-unit">kg</span>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <span class="field-label">Height</span>
+            <div class="input-wrapper">
+                <input type="number" id="height" placeholder="0" min="1" required>
+                <span class="input-unit">cm</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="input-group" style="margin-top: 6px;">
+        <span class="field-label">Age</span>
+        <div class="input-wrapper">
+            <input type="number" id="age" placeholder="e.g. 25" min="1" max="120" required>
+            <span class="input-unit">yrs</span>
+        </div>
+    </div>
+
+    <!-- Activity & Region -->
+    <div class="input-group">
+        <span class="field-label">Activity Level</span>
+        <div class="input-wrapper">
+            <select id="activity" class="select-field">
+                <option value="sedentary">Sedentary (Little or no exercise)</option>
+                <option value="light">Lightly Active (Exercise 1-3 days/week)</option>
+                <option value="moderate">Moderately Active (Exercise 3-5 days/week)</option>
+                <option value="active">Very Active (Hard exercise 6-7 days/week)</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="input-group">
+        <span class="field-label">Geographical Region</span>
+        <div class="input-wrapper">
+            <select id="region" class="select-field">
+                <option value="North Indian">North Indian Diet</option>
+                <option value="South Indian">South Indian Diet</option>
+                <option value="Mediterranean">Mediterranean Diet</option>
+                <option value="Western">Western / Continental Diet</option>
+                <option value="East Asian">East Asian Diet</option>
+                <option value="Middle Eastern">Middle Eastern Diet</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="input-group">
+        <span class="field-label">Weight Goal</span>
+        <div class="input-wrapper">
+            <select id="goal" class="select-field">
+                <option value="maintain">Maintain Current Weight</option>
+                <option value="lose">Lose Weight (Caloric Deficit)</option>
+                <option value="gain">Gain Weight (Caloric Surplus)</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="input-group">
+        <span class="field-label">Dietary Preference</span>
+        <div class="input-wrapper">
+            <select id="dietPref" class="select-field">
+                <option value="veg">Vegetarian (Veg - No Meat/Fish/Eggs)</option>
+                <option value="eggtarian">Eggitarian (Veg + Eggs allowed)</option>
+                <option value="nonveg">Non-Vegetarian (All items allowed)</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Allergies Tag Selector -->
+    <div class="allergy-group">
+        <span class="field-label">Allergies / Dietary Restrictions</span>
+        <div class="allergy-grid" id="allergy-grid">
+            <div class="allergy-pill" data-allergy="Dairy">Dairy-Free</div>
+            <div class="allergy-pill" data-allergy="Gluten">Gluten-Free</div>
+            <div class="allergy-pill" data-allergy="Nuts">Nut-Free</div>
+            <div class="allergy-pill" data-allergy="Egg">Egg-Free</div>
+            <div class="allergy-pill" data-allergy="Soy">Soy-Free</div>
+        </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <button class="calc-btn" onclick="calculateBMI()">Calculate BMI</button>
+
+    <!-- Result -->
+    <div id="result-display">
+        <div class="result-card">
+            <div class="result-top">
+                <div>
+                    <div style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:4px;">Your BMI</div>
+                    <div class="bmi-number" id="bmi-val">—</div>
+                </div>
+                <div class="bmi-label-pill" id="bmi-pill">—</div>
+            </div>
+            <div class="bmi-bar-track">
+                <div class="bmi-bar-fill" id="bmi-bar" style="width:0%"></div>
+                <div class="bmi-bar-marker" id="bmi-marker" style="left:0%"></div>
+            </div>
+            <div class="bmi-range-note" id="bmi-range-note"></div>
+            <div class="info-note" id="pregnancy-note" style="display:none;">
+                🩺 Pregnant women's weight gain is managed differently. This BMI is for reference; always consult your doctor for personalised guidance.
+            </div>
+        </div>
+    </div>
+
+    <div id="dash-link" class="dashboard-link">
+        <a href="dashboard.html">View Detailed Health Plan →</a>
+    </div>
+</div>
+
+<script>
+    // Session Check
+    const currentUserStr = localStorage.getItem('currentUser');
+    let user = null;
+    if (!currentUserStr) {
+        window.location.href = 'login.html';
+    } else {
+        user = JSON.parse(currentUserStr);
+        document.querySelector('.header h1').innerHTML = `Hi, ${user.name}! 👋`;
+    }
+
+    function prefillForm(record) {
+        if (!record) return;
+        
+        // Sex
+        if (record.gender) {
+            selectGender(record.gender);
+        }
+        
+        // Pregnant
+        if (record.gender === 'female' && record.pregnant) {
+            isPregnant = true;
+            document.getElementById('pregnant').checked = true;
+            document.getElementById('pregnant-row').classList.add('active');
+            document.getElementById('preg-month-section').classList.add('visible');
+            if (record.pregnancyMonth) {
+                selectedMonth = parseInt(record.pregnancyMonth);
+                const monthBtn = document.querySelector(`.month-btn[data-month="${selectedMonth}"]`);
+                if (monthBtn) {
+                    monthBtn.classList.add('selected');
+                }
+            }
+        }
+        
+        // Weight, Height, Age
+        if (record.weight) document.getElementById('weight').value = record.weight;
+        if (record.height) document.getElementById('height').value = record.height;
+        if (record.age) document.getElementById('age').value = record.age;
+        
+        // Dropdowns
+        if (record.activity) document.getElementById('activity').value = record.activity;
+        if (record.region) document.getElementById('region').value = record.region;
+        if (record.goal) document.getElementById('goal').value = record.goal;
+        if (record.dietPref) document.getElementById('dietPref').value = record.dietPref;
+        
+        // Allergies
+        if (record.allergies && Array.isArray(record.allergies)) {
+            selectedAllergies = record.allergies;
+            document.querySelectorAll('.allergy-pill').forEach(pill => {
+                const algName = pill.dataset.allergy;
+                if (selectedAllergies.includes(algName)) {
+                    pill.classList.add('selected');
+                } else {
+                    pill.classList.remove('selected');
+                }
+            });
+        }
+    }
+
+    function loadLocalPrefill() {
+        if (!user) return;
+        try {
+            const profileStr = localStorage.getItem(`profile_${user.id}`);
+            if (profileStr) {
+                const profile = JSON.parse(profileStr);
+                prefillForm(profile);
+            }
+        } catch (err) {
+            console.error('Error loading local prefill:', err);
+        }
+    }
+
+    // Prefill form from history if available
+    window.addEventListener('DOMContentLoaded', async () => {
+        if (user) {
+            if (user.id !== 'guest') {
+                const apiHost = window.location.protocol === 'file:' ? 'http://127.0.0.1:3000' : '';
+                try {
+                    const response = await fetch(`${apiHost}/api/history?userId=${user.id}`);
+                    if (response.ok) {
+                        const data = await response.json();
+                        if (data.success && data.history && data.history.length > 0) {
+                            // History is sorted newest first
+                            const latestRecord = data.history[0];
+                            prefillForm(latestRecord);
+                        } else {
+                            loadLocalPrefill();
+                        }
+                    } else {
+                        loadLocalPrefill();
+                    }
+                } catch (e) {
+                    console.warn('Failed to fetch user history for prefilling:', e);
+                    loadLocalPrefill();
+                }
+            } else {
+                loadLocalPrefill();
+            }
+        }
+    });
+
+    let selectedGender = null;
+    let isPregnant = false;
+    let selectedMonth = null;
+    let selectedAllergies = [];
+
+    // Pregnancy month data
+    const pregnancyMonths = [
+        { m: 1, tri: 'T1', label: '1st',  gainRange: '0–0.5 kg',  tip: 'Very early stage. Nausea common. Folic acid is crucial.' },
+        { m: 2, tri: 'T1', label: '2nd',  gainRange: '0.5–1 kg',  tip: 'Morning sickness peaks. Stay hydrated and eat small meals.' },
+        { m: 3, tri: 'T1', label: '3rd',  gainRange: '1–2 kg',    tip: 'End of 1st trimester. Risk of miscarriage decreases now.' },
+        { m: 4, tri: 'T2', label: '4th',  gainRange: '3–4 kg',    tip: 'Energy returns. Baby movements may begin. Iron-rich diet.' },
+        { m: 5, tri: 'T2', label: '5th',  gainRange: '4–6 kg',    tip: 'Baby bump visible. Calcium and omega-3 intake important.' },
+        { m: 6, tri: 'T2', label: '6th',  gainRange: '6–8 kg',    tip: 'Glucose screening recommended. Comfortable sleep position.' },
+        { m: 7, tri: 'T3', label: '7th',  gainRange: '8–10 kg',   tip: 'Third trimester begins. Monitor blood pressure regularly.' },
+        { m: 8, tri: 'T3', label: '8th',  gainRange: '10–12 kg',  tip: 'Baby rapidly gaining weight. Frequent check-ups needed.' },
+        { m: 9, tri: 'T3', label: '9th',  gainRange: '11–16 kg',  tip: 'Final month. Prepare birth plan. Watch for labour signs.' },
+    ];
+
+    // Build pregnancy month grid
+    const grid = document.getElementById('month-grid');
+    pregnancyMonths.forEach(pm => {
+        const btn = document.createElement('button');
+        btn.className = 'month-btn';
+        btn.dataset.tri = pm.tri;
+        btn.dataset.month = pm.m;
+        btn.innerHTML = `<span class="m-num">${pm.m}</span><span class="m-tri">${pm.tri}</span>`;
+        btn.title = `Month ${pm.m} – ${pm.tri}`;
+        btn.onclick = (e) => {
+            e.preventDefault();
+            selectMonth(pm.m, btn);
+        };
+        grid.appendChild(btn);
+    });
+
+    function selectMonth(m, btn) {
+        selectedMonth = m;
+        document.querySelectorAll('.month-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+    }
+
+    // Toggle Allergy pills
+    document.querySelectorAll('.allergy-pill').forEach(pill => {
+        pill.onclick = () => {
+            pill.classList.toggle('selected');
+            const allergy = pill.dataset.allergy;
+            if (pill.classList.contains('selected')) {
+                if (!selectedAllergies.includes(allergy)) {
+                    selectedAllergies.push(allergy);
+                }
+            } else {
+                selectedAllergies = selectedAllergies.filter(a => a !== allergy);
+            }
+        };
+    });
+
+    function selectGender(gender) {
+        selectedGender = gender;
+        document.getElementById('btn-male').className = 'gender-btn' + (gender === 'male' ? ' active-male' : '');
+        document.getElementById('btn-female').className = 'gender-btn' + (gender === 'female' ? ' active-female' : '');
+
+        const pregnantRow = document.getElementById('pregnant-row');
+        if (gender === 'female') {
+            pregnantRow.classList.remove('hidden-row');
+        } else {
+            pregnantRow.classList.add('hidden-row');
+            isPregnant = false;
+            selectedMonth = null;
+            document.getElementById('pregnant').checked = false;
+            document.getElementById('pregnant-row').classList.remove('active');
+            document.getElementById('preg-month-section').classList.remove('visible');
+        }
+    }
+
+    function togglePregnant() {
+        isPregnant = !isPregnant;
+        document.getElementById('pregnant').checked = isPregnant;
+        document.getElementById('pregnant-row').classList.toggle('active', isPregnant);
+        document.getElementById('preg-month-section').classList.toggle('visible', isPregnant);
+        if (!isPregnant) {
+            selectedMonth = null;
+            document.querySelectorAll('.month-btn').forEach(b => b.classList.remove('selected'));
+        }
+    }
+
+    function getCategory(bmi, pregnant) {
+        if (pregnant) {
+            if (bmi < 18.5)    return { label: 'Underweight (Pre-preg)', cls: 'pill-underweight', note: 'Pre-pregnancy BMI < 18.5 · Recommended total gain: 12.5–18 kg' };
+            else if (bmi < 25) return { label: 'Normal (Pre-preg)',       cls: 'pill-normal',      note: 'Pre-pregnancy BMI 18.5–24.9 · Recommended total gain: 11.5–16 kg' };
+            else if (bmi < 30) return { label: 'Overweight (Pre-preg)',   cls: 'pill-overweight',  note: 'Pre-pregnancy BMI 25–29.9 · Recommended total gain: 7–11.5 kg' };
+            else               return { label: 'Obese (Pre-preg)',         cls: 'pill-obese',       note: 'Pre-pregnancy BMI ≥ 30 · Recommended total gain: 5–9 kg' };
+        }
+        if (bmi < 18.5)      return { label: 'Underweight', cls: 'pill-underweight', note: 'Healthy range: 18.5 – 24.9' };
+        else if (bmi < 25)   return { label: 'Normal',      cls: 'pill-normal',      note: 'Healthy range: 18.5 – 24.9' };
+        else if (bmi < 30)   return { label: 'Overweight',  cls: 'pill-overweight',  note: 'Healthy range: 18.5 – 24.9' };
+        else                 return { label: 'Obese',        cls: 'pill-obese',       note: 'Healthy range: 18.5 – 24.9' };
+    }
+
+    function bmiToBarPercent(bmi) {
+        return Math.min(100, Math.max(0, ((bmi - 10) / 35) * 100));
+    }
+
+    async function calculateBMI() {
+        const weight = parseFloat(document.getElementById('weight').value);
+        const height = parseFloat(document.getElementById('height').value);
+        const age = parseInt(document.getElementById('age').value);
+        const activity = document.getElementById('activity').value;
+        const region = document.getElementById('region').value;
+        const goal = document.getElementById('goal').value;
+        const dietPref = document.getElementById('dietPref').value;
+
+        const resultDiv = document.getElementById('result-display');
+        const dashLink  = document.getElementById('dash-link');
+
+        if (!selectedGender) { alert('Please select your biological sex first.'); return; }
+        if (!(weight > 0 && height > 0 && age > 0)) { alert('Please enter valid weight, height, and age.'); return; }
+        if (isPregnant && !selectedMonth) { alert('Please select your pregnancy month.'); return; }
+
+        const heightM = height / 100;
+        const bmi = parseFloat((weight / (heightM * heightM)).toFixed(1));
+        const { label, cls, note } = getCategory(bmi, isPregnant);
+        const pct = bmiToBarPercent(bmi);
+
+        document.getElementById('bmi-val').textContent = bmi;
+        const pill = document.getElementById('bmi-pill');
+        pill.textContent = label;
+        pill.className = 'bmi-label-pill ' + cls;
+
+        document.getElementById('bmi-bar').style.width = pct + '%';
+        document.getElementById('bmi-bar').style.background =
+            'linear-gradient(90deg, #60a5fa 0%, #5eead4 40%, #fbbf24 70%, #f87171 100%)';
+        document.getElementById('bmi-marker').style.left = pct + '%';
+        document.getElementById('bmi-range-note').textContent = note;
+
+        // Pregnancy month info
+        const pregNote = document.getElementById('pregnancy-note');
+        if (isPregnant && selectedMonth) {
+            const pm = pregnancyMonths[selectedMonth - 1];
+            const triName = { T1: '1st Trimester', T2: '2nd Trimester', T3: '3rd Trimester' }[pm.tri];
+            pregNote.style.display = 'flex';
+            pregNote.innerHTML = `
+                <span>🩺</span>
+                <div>
+                    <strong style="display:block; margin-bottom:3px; color:var(--pink);">Month ${pm.m} · ${triName}</strong>
+                    Expected weight gain by now: <strong>${pm.gainRange}</strong><br>
+                    ${pm.tip}<br>
+                    <span style="opacity:0.7; margin-top:4px; display:block;">BMI shown is pre-pregnancy reference. Always consult your doctor.</span>
+                </div>`;
+        } else {
+            pregNote.style.display = 'none';
+        }
+
+        resultDiv.style.display = 'block';
+
+        // Call Express Backend API to generate detailed report
+        const requestData = {
+            weight,
+            height,
+            age,
+            gender: selectedGender,
+            activity,
+            goal,
+            region,
+            pregnant: isPregnant,
+            pregnancyMonth: selectedMonth,
+            allergies: selectedAllergies,
+            dietPref
+        };
+
+        try {
+            // Show loading state on dashLink button
+            dashLink.style.display = 'block';
+            dashLink.innerHTML = `<a href="#" style="opacity: 0.7; pointer-events: none;">Generating Health Plan... ⏳</a>`;
+
+            const apiHost = window.location.protocol === 'file:' ? 'http://127.0.0.1:3000' : '';
+            const response = await fetch(`${apiHost}/api/generate-plan`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(requestData)
+            });
+
+            if (!response.ok) {
+                const errData = await response.json();
+                throw new Error(errData.error || 'Server error generating plan');
+            }
+
+            const planResult = await response.json();
+            
+            // Save detailed plan result in LocalStorage
+            localStorage.setItem('healthReport', JSON.stringify(planResult));
+
+            // Save raw profile details for offline client-side support in user-specific key
+            if (user) {
+                const profileData = {
+                    bmi,
+                    category: label,
+                    pregnant: isPregnant,
+                    pregnancyMonth: selectedMonth || '',
+                    gender: selectedGender,
+                    weight,
+                    height,
+                    age,
+                    activity,
+                    region,
+                    goal,
+                    allergies: selectedAllergies,
+                    dietPref
+                };
+                localStorage.setItem(`profile_${user.id}`, JSON.stringify(profileData));
+            }
+
+            // Save record to DB history
+            if (user && user.id !== 'guest') {
+                const recordData = {
+                    userId: user.id,
+                    record: {
+                        weight,
+                        height,
+                        age,
+                        gender: selectedGender,
+                        activity,
+                        goal,
+                        region,
+                        pregnant: isPregnant,
+                        pregnancyMonth: selectedMonth,
+                        allergies: selectedAllergies,
+                        dietPref,
+                        bmi,
+                        category: label,
+                        targetCalories: planResult.targetCalories
+                    }
+                };
+                try {
+                    await fetch(`${apiHost}/api/save-record`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(recordData)
+                    });
+                } catch(e) {
+                    console.error('Failed to log calculation in database history:', e);
+                }
+            } else {
+                // Save offline history locally
+                let offlineHistory = [];
+                try {
+                    offlineHistory = JSON.parse(localStorage.getItem('offlineHistory') || '[]');
+                } catch(e) {}
+                offlineHistory.push({
+                    timestamp: new Date().toISOString(),
+                    weight,
+                    height,
+                    bmi,
+                    category: label,
+                    targetCalories: planResult.targetCalories
+                });
+                if (offlineHistory.length > 10) offlineHistory.shift();
+                localStorage.setItem('offlineHistory', JSON.stringify(offlineHistory));
+            }
+
+            // Update Dash Link button
+            dashLink.innerHTML = `<a href="dashboard.html">View Detailed Health Plan →</a>`;
+
+        } catch (error) {
+            console.error('API Error:', error);
+            alert('API Error: ' + error.message + '\nRunning offline calculation only.');
+            
+            // Setup fallback basic info in localStorage
+            localStorage.removeItem('healthReport'); // ensure no stale data
+            // Save raw profile details for offline client-side support in user-specific key
+            if (user) {
+                const profileData = {
+                    bmi,
+                    category: label,
+                    pregnant: isPregnant,
+                    pregnancyMonth: selectedMonth || '',
+                    gender: selectedGender,
+                    weight,
+                    height,
+                    age,
+                    activity,
+                    region,
+                    goal,
+                    allergies: selectedAllergies,
+                    dietPref
+                };
+                localStorage.setItem(`profile_${user.id}`, JSON.stringify(profileData));
+            }
+
+            // Save offline history locally
+            let offlineHistory = [];
+            try {
+                offlineHistory = JSON.parse(localStorage.getItem('offlineHistory') || '[]');
+            } catch(e) {}
+            // Est target calories for fallback display
+            const estCalories = label.includes('Underweight') ? 2200 : label.includes('Overweight') || label.includes('Obese') ? 1600 : 2000;
+            offlineHistory.push({
+                timestamp: new Date().toISOString(),
+                weight,
+                height,
+                bmi,
+                category: label,
+                targetCalories: estCalories
+            });
+            if (offlineHistory.length > 10) offlineHistory.shift();
+            localStorage.setItem('offlineHistory', JSON.stringify(offlineHistory));
+            
+            dashLink.innerHTML = `<a href="dashboard.html">View Offline Health Plan →</a>`;
+        }
+    }
+</script>
+</body>
+</html>

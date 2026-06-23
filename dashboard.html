@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BMI Buddy - Health Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #060e0f;
+            --card-bg: #0c1a1b;
+            --card-inner: #0f2223;
+            --mint: #5eead4;
+            --text-main: #e2f1f0;
+            --text-muted: #4f807c;
+            --border: #182e2f;
+            --danger: #ef4444;
+            --blue: #3b82f6;
+            --orange: #f59e0b;
+            --pink: #f472b6;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image:
+                radial-gradient(ellipse at 10% 20%, rgba(94, 234, 212, 0.03) 0%, transparent 50%),
+                radial-gradient(ellipse at 90% 80%, rgba(244, 114, 182, 0.02) 0%, transparent 50%);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+
+        .dashboard {
+            max-width: 820px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: -0.02em;
+        }
+
+        .logout-btn {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            border: 1px solid var(--border);
+            padding: 8px 16px;
+            border-radius: 20px;
+            transition: all 0.25s;
+            background: rgba(24, 46, 47, 0.2);
+        }
+
+        .logout-btn:hover {
+            border-color: var(--mint);
+            color: var(--mint);
+            background: rgba(94, 234, 212, 0.05);
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 28px;
+            border-radius: 20px;
+            margin-bottom: 24px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 30px rgba(0,0,0,0.4);
+        }
+
+        .card h3 {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .bmi-banner {
+            padding: 34px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            color: white;
+        }
+
+        /* Summary Grid */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            background: var(--card-inner);
+            padding: 20px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+
+        .summary-item {
+            text-align: center;
+            padding: 10px;
+        }
+
+        .summary-item.highlighted {
+            background: rgba(94, 234, 212, 0.05);
+            border-radius: 12px;
+            border: 1px solid rgba(94, 234, 212, 0.15);
+        }
+
+        .summary-label {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            letter-spacing: 0.08em;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+
+        .summary-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #ffffff;
+            font-family: 'DM Mono', monospace;
+        }
+
+        .summary-unit {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        /* Meal Blocks */
+        .meal-block {
+            background: var(--card-inner);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 18px 22px;
+            margin-bottom: 16px;
+        }
+
+        .meal-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--mint);
+            margin-bottom: 12px;
+            border-bottom: 1px dashed var(--border);
+            padding-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .meal-items-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .meal-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            font-size: 0.9rem;
+            border-bottom: 1px solid rgba(255,255,255,0.02);
+        }
+
+        .meal-item:last-child {
+            border-bottom: none;
+        }
+
+        .item-details {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .item-name {
+            color: var(--text-main);
+        }
+
+        .item-qty {
+            font-family: 'DM Mono', monospace;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .item-cal {
+            color: var(--mint);
+            opacity: 0.8;
+        }
+
+        .sub-badge {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--orange);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        .item-subbed .item-name {
+            color: var(--orange);
+            font-weight: 500;
+        }
+
+        /* Substitution Alert Card */
+        .sub-alert-card {
+            background: rgba(245, 158, 11, 0.04) !important;
+            border-color: rgba(245, 158, 11, 0.2) !important;
+        }
+
+        .sub-alert-card h3 {
+            font-size: 1rem;
+            color: var(--orange);
+            margin-bottom: 12px;
+        }
+
+        .sub-list {
+            padding-left: 20px;
+            font-size: 0.88rem;
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        /* Exercise routines */
+        .routine-block {
+            background: var(--card-inner);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-bottom: 12px;
+        }
+
+        .routine-name {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 4px;
+        }
+
+        .routine-details {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* History Table Styles */
+        .history-table-container {
+            overflow-x: auto;
+            margin-top: 10px;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.88rem;
+        }
+
+        .history-table th {
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 0.08em;
+            padding: 12px 16px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .history-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-main);
+        }
+
+        .history-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .history-table td.mono {
+            font-family: 'DM Mono', monospace;
+        }
+
+        .history-table tbody tr:hover {
+            background: rgba(24, 46, 47, 0.2);
+        }
+
+        .history-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .pill-underweight { background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+        .pill-normal      { background: rgba(94, 234, 212, 0.15); color: #5eead4; border: 1px solid rgba(94, 234, 212, 0.3); }
+        .pill-overweight  { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+        .pill-obese       { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+    </style>
+</head>
+<body>
+<div class="dashboard">
+    <div class="header">
+        <div style="display: flex; flex-direction: column; gap: 4px;">
+            <h1 id="user-greeting">Your Health Report</h1>
+            <p style="font-size: 0.85rem; color: var(--text-muted);">Personalized insights and history tracker</p>
+        </div>
+        <div style="display: flex; gap: 10px; align-items: center;">
+            <a href="calculate.html" class="logout-btn">← Recalculate</a>
+            <a href="#" onclick="logoutUser(event)" class="logout-btn" style="border-color: rgba(239, 68, 68, 0.3); color: var(--danger);">Sign Out</a>
+        </div>
+    </div>
+
+    <!-- BMI display -->
+    <div class="card">
+        <div class="bmi-banner" id="bmi-banner">
+            <div id="bmi-value" style="font-size: 64px; font-weight: 800;">—</div>
+            <div id="bmi-category" style="font-size: 20px; font-weight: 500; opacity: 0.9;">—</div>
+        </div>
+    </div>
+
+    <!-- Dynamic Calorie Details & Substitution Logs will be inserted here in JS -->
+    <div id="dynamic-summary-area"></div>
+
+    <!-- Diet Plan -->
+    <div class="card">
+        <h3>🍏 Diet Plan Recommendation</h3>
+        <div id="diet-plan"></div>
+    </div>
+
+    <!-- Exercise Plan -->
+    <div class="card">
+        <h3>🏋 Exercise Program</h3>
+        <div id="exercise-plan"></div>
+    </div>
+
+    <!-- Progress History -->
+    <div class="card" id="history-card" style="display: none;">
+        <h3>📊 BMI Progress History</h3>
+        <div class="history-table-container">
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Weight</th>
+                        <th>BMI</th>
+                        <th>Category</th>
+                        <th>Target Intake</th>
+                    </tr>
+                </thead>
+                <tbody id="history-table-body">
+                    <!-- filled by JS -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script src="diets.js"></script>
+<script>
+    // Session Check
+    const currentUserStr = localStorage.getItem('currentUser');
+    if (!currentUserStr) {
+        window.location.href = 'login.html';
+    }
+    const user = JSON.parse(currentUserStr);
+
+    // Customize header to show user's name
+    const userGreeting = document.getElementById('user-greeting');
+    if (userGreeting) {
+        userGreeting.innerHTML = `Hi, ${user.name}!`;
+    }
+
+    function logoutUser(e) {
+        e.preventDefault();
+        localStorage.removeItem('currentUser');
+        localStorage.removeItem('healthReport');
+        window.location.href = 'login.html';
+    }
+
+    const reportStr = localStorage.getItem("healthReport");
+
+    // Elements
+    const bmiValue = document.getElementById("bmi-value");
+    const bmiCategory = document.getElementById("bmi-category");
+    const dietPlan = document.getElementById("diet-plan");
+    const exercisePlan = document.getElementById("exercise-plan");
+    const banner = document.getElementById("bmi-banner");
+    const summaryArea = document.getElementById("dynamic-summary-area");
+
+    function renderReport(report, isOffline) {
+        // Show BMI & Category
+        bmiValue.innerText = report.bmi;
+        bmiCategory.innerText = report.category;
+
+        // Banner Colors based on category
+        if (report.category.includes("Underweight")) {
+            banner.style.background = "linear-gradient(135deg, #3b82f6, #1d4ed8)";
+        } else if (report.category.includes("Normal")) {
+            banner.style.background = "linear-gradient(135deg, #10b981, #047857)";
+        } else if (report.category.includes("Overweight")) {
+            banner.style.background = "linear-gradient(135deg, #f59e0b, #b45309)";
+        } else {
+            banner.style.background = "linear-gradient(135deg, #ef4444, #b91c1c)";
+        }
+
+        // 1. Calorie Summary Area
+        const pregNote = report.isPregnant ? `<div style="text-align: center; color: var(--pink); font-size: 0.8rem; margin-top: 10px; font-weight: 500;">🤰 Pregnancy Month ${report.pregnancyMonth} adjustments included (+${report.pregnancyMonth <= 3 ? 100 : report.pregnancyMonth <= 6 ? 340 : 450} kcal)</div>` : '';
+        const offlineBadge = isOffline ? `<div style="text-align: center; color: var(--orange); font-size: 0.8rem; margin-top: 8px; font-weight: 500;">🔌 Running in Browser-Only Offline Mode</div>` : '';
+        const formattedGoal = report.goal === 'lose' ? 'Caloric Deficit (Weight Loss)' : report.goal === 'gain' ? 'Caloric Surplus (Weight Gain)' : 'Maintenance';
+        const formattedPref = report.dietPref === 'veg' ? 'Vegetarian' : report.dietPref === 'eggtarian' ? 'Eggitarian' : 'Non-Vegetarian';
+
+        summaryArea.innerHTML = `
+            <div class="card" style="padding: 20px;">
+                <div class="summary-grid">
+                    <div class="summary-item">
+                        <div class="summary-label">Basal BMR</div>
+                        <div class="summary-value">${report.bmr} <span class="summary-unit">kcal</span></div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">TDEE (Burned)</div>
+                        <div class="summary-value">${report.tdee} <span class="summary-unit">kcal</span></div>
+                    </div>
+                    <div class="summary-item highlighted">
+                        <div class="summary-label" style="color: var(--mint);">Target Intake</div>
+                        <div class="summary-value" style="color: var(--mint);">${report.targetCalories} <span class="summary-unit">kcal</span></div>
+                    </div>
+                </div>
+                <div style="text-align: center; font-size: 0.85rem; color: var(--text-muted); line-height: 1.6;">
+                    Goal: <strong>${formattedGoal}</strong> · Preference: <strong>${formattedPref}</strong><br>
+                    Region: <strong>${report.region}</strong>
+                </div>
+                ${pregNote}
+                ${offlineBadge}
+            </div>
+        `;
+
+        // 2. Substitutions
+        if (report.substitutions && report.substitutions.length > 0) {
+            const subsHtml = `
+                <div class="card sub-alert-card">
+                    <h3>⚠️ Allergy & Dietary Customizations Applied</h3>
+                    <ul class="sub-list">
+                        ${report.substitutions.map(sub => `<li>${sub}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+            summaryArea.innerHTML += subsHtml;
+        }
+
+        // 3. Processed Diet Plan meals
+        let dietHtml = '';
+        report.dietPlan.forEach(mealBlock => {
+            dietHtml += `
+                <div class="meal-block">
+                    <div class="meal-title">${mealBlock.meal}</div>
+                    <ul class="meal-items-list">
+                        ${mealBlock.items.map(item => `
+                            <li class="meal-item ${item.substituted ? 'item-subbed' : ''}">
+                                <div class="item-details">
+                                    <span class="item-name">${item.name}</span>
+                                    ${item.substituted ? `<span class="sub-badge" title="${item.reason}">Adjusted</span>` : ''}
+                                </div>
+                                <span class="item-qty">
+                                    ${item.quantity} ${item.unit} 
+                                    <span class="item-cal">(${item.calories} kcal)</span>
+                                </span>
+                            </li>
+                        `).join('')}
+                    </ul>
+                </div>
+            `;
+        });
+        dietPlan.innerHTML = dietHtml;
+
+        // 4. Exercise Plan
+        let exerciseHtml = `<div style="font-size: 1.05rem; font-weight: 600; color: var(--mint); margin-bottom: 16px;">${report.exercisePlan.title}</div>`;
+        report.exercisePlan.routines.forEach(routine => {
+            exerciseHtml += `
+                <div class="routine-block">
+                    <div class="routine-name">⚡ ${routine.name}</div>
+                    <div class="routine-details">${routine.details}</div>
+                </div>
+            `;
+        });
+        exercisePlan.innerHTML = exerciseHtml;
+    }
+
+    function loadFallback() {
+        let profile = null;
+        try {
+            profile = JSON.parse(localStorage.getItem(`profile_${user.id}`));
+        } catch (e) {}
+
+        if (!profile || !profile.weight || !profile.height || !profile.age || !profile.gender || !profile.activity || !profile.goal || !profile.region) {
+            bmiValue.innerText = "—";
+            bmiCategory.innerText = "No Profile Data";
+            banner.style.background = "linear-gradient(135deg, #182e2f, #0c1a1b)";
+            dietPlan.innerHTML = `
+                <div class="meal-block">
+                    <div class="meal-title">No Plan Generated Yet</div>
+                    <p style="font-size: 0.9rem; line-height: 1.6; color: var(--text-muted); text-align: center;">
+                        Please go back to the Calculator, enter your health details, and click "Calculate BMI".
+                    </p>
+                </div>
+            `;
+            exercisePlan.innerHTML = `
+                <div class="routine-block" style="text-align: center; color: var(--text-muted);">
+                    No fitness routine details available.
+                </div>
+            `;
+            return;
+        }
+
+        const weight = parseFloat(profile.weight);
+        const height = parseFloat(profile.height);
+        const age = parseInt(profile.age);
+        const gender = profile.gender;
+        const activity = profile.activity;
+        const region = profile.region;
+        const goal = profile.goal;
+        const pregnant = profile.pregnant === true;
+        const pregnancyMonth = profile.pregnancyMonth;
+        const dietPref = profile.dietPref || "nonveg";
+        const allergies = profile.allergies || [];
+
+        // Calculate BMI & category
+        const heightM = height / 100;
+        const bmi = parseFloat((weight / (heightM * heightM)).toFixed(1));
+
+        let category = 'Normal';
+        if (bmi < 18.5) category = 'Underweight';
+        else if (bmi < 25) category = 'Normal';
+        else if (bmi < 30) category = 'Overweight';
+        else category = 'Obese';
+
+        // Calculate BMR (Mifflin-St Jeor)
+        let bmr = 0;
+        if (gender === 'male') {
+          bmr = 10 * weight + 6.25 * height - 5 * age + 5;
+        } else {
+          bmr = 10 * weight + 6.25 * height - 5 * age - 161;
+        }
+        bmr = Math.round(bmr);
+
+        // TDEE
+        const activityMultipliers = {
+          sedentary: 1.2,
+          light: 1.375,
+          moderate: 1.55,
+          active: 1.725
+        };
+        const multiplier = activityMultipliers[activity] || 1.2;
+        let tdee = Math.round(bmr * multiplier);
+
+        // Pregnancy adjustment
+        let pregCalories = 0;
+        if (pregnant && gender === 'female' && pregnancyMonth) {
+          const month = parseInt(pregnancyMonth);
+          if (month >= 1 && month <= 3) pregCalories = 100;
+          else if (month >= 4 && month <= 6) pregCalories = 340;
+          else if (month >= 7 && month <= 9) pregCalories = 450;
+        }
+        tdee += pregCalories;
+
+        // Calorie goal
+        let targetCalories = tdee;
+        if (!pregnant) {
+          if (goal === 'lose') {
+            targetCalories = tdee - 500;
+            const minCalories = (gender === 'female') ? 1200 : 1500;
+            if (targetCalories < minCalories) targetCalories = minCalories;
+          } else if (goal === 'gain') {
+            targetCalories = tdee + 500;
+          }
+        }
+        targetCalories = Math.round(targetCalories);
+
+        // Portion rounding helper
+        function roundQuantity(qty, unit) {
+          if (unit === 'g') {
+            let rounded = Math.round(qty / 5) * 5;
+            return rounded < 5 ? 5 : rounded;
+          }
+          if (unit === 'ml') {
+            let rounded = Math.round(qty / 10) * 10;
+            return rounded < 10 ? 10 : rounded;
+          }
+          if (['pcs', 'piece', 'pieces', 'slice', 'slices', 'cup', 'cups', 'glass', 'glasses', 'scoop', 'scoops'].includes(unit)) {
+            let rounded = Math.round(qty * 2) / 2;
+            return rounded < 0.5 ? 0.5 : rounded;
+          }
+          let rounded = Math.round(qty * 10) / 10;
+          return rounded < 0.1 ? 0.1 : rounded;
+        }
+
+        // Customise Diet base
+        function customizeDiet(baseDiet, category, targetCalories, goal) {
+          let customDiet = JSON.parse(JSON.stringify(baseDiet));
+          if (targetCalories > 2200) {
+            customDiet.push({
+              meal: 'Post-Workout / Late Night',
+              items: [
+                { name: 'Cow\'s Milk', baseQty: 250, unit: 'ml', calories: 150, allergens: ['dairy'] },
+                { name: 'Almonds', baseQty: 10, unit: 'g', calories: 60, allergens: ['nuts'] },
+                { name: 'Banana', baseQty: 1, unit: 'pcs', calories: 90, allergens: [] }
+              ]
+            });
+          } else if (targetCalories < 1400) {
+            customDiet.forEach(meal => {
+              meal.items = meal.items.filter(item => {
+                const lowerName = item.name.toLowerCase();
+                if (lowerName.includes('shake') || lowerName.includes('smoothie') || lowerName.includes('butter') || lowerName.includes('ghee')) {
+                  return false;
+                }
+                return true;
+              });
+            });
+          }
+          if (category === 'Overweight' || category === 'Obese') {
+            customDiet.forEach(meal => {
+              meal.items.forEach(item => {
+                if (item.name === 'White Rice' || item.name === 'Jeera Rice') {
+                  item.name = 'Brown Rice';
+                  item.calories = Math.round(item.calories * 0.9);
+                } else if (item.name === 'Wheat Roti' || item.name === 'Chapati') {
+                  item.name = 'Gluten-Free Ragi/Jowar Roti';
+                  item.calories = Math.round(item.calories * 0.95);
+                } else if (item.name.includes('Full Fat')) {
+                  item.name = item.name.replace('Full Fat', 'Low Fat');
+                  item.calories = Math.round(item.calories * 0.65);
+                } else if (item.name === 'Ghee Masala Dosa') {
+                  item.name = 'Oats Dosa (Light Ghee)';
+                  item.calories = Math.round(item.calories * 0.7);
+                }
+              });
+            });
+          } else if (category === 'Underweight') {
+            customDiet.forEach(meal => {
+              if (meal.meal === 'Breakfast' || meal.meal === 'Evening Snack') {
+                const hasNuts = meal.items.some(item => item.allergens.includes('nuts'));
+                if (!hasNuts) {
+                  meal.items.push({ name: 'Mixed Seeds (Pumpkin/Sunflower)', baseQty: 15, unit: 'g', calories: 85, allergens: [] });
+                }
+              }
+            });
+          }
+          return customDiet;
+        }
+
+        const regionData = regionalDiets[region] || regionalDiets['North Indian'];
+        const rawBaseDiet = regionData[goal] || regionData['maintain'];
+        const baseDiet = customizeDiet(rawBaseDiet, category, targetCalories, goal);
+
+        const baseCalories = baseDiet.reduce((sum, meal) => {
+          return sum + meal.items.reduce((mSum, item) => mSum + item.calories, 0);
+        }, 0) || 2000;
+
+        const scaleFactor = targetCalories / baseCalories;
+        const processedDiet = [];
+        const substitutionLogs = [];
+
+        for (const mealBlock of baseDiet) {
+          const mealName = mealBlock.meal;
+          const mealItems = [];
+
+          for (const item of mealBlock.items) {
+            let itemName = item.name;
+            let baseQty = item.baseQty;
+            let baseCal = item.calories;
+            let wasSubstituted = false;
+            let reason = '';
+
+            // 1. Dietary Preference
+            if (dietPref === 'veg') {
+              if (vegSubstitutions.nonVeg[item.name]) {
+                const originalName = item.name;
+                itemName = vegSubstitutions.nonVeg[item.name];
+                wasSubstituted = true;
+                reason = `Replaced non-veg ${originalName} with ${itemName} for Vegetarian preference.`;
+                substitutionLogs.push(reason);
+              } else if (vegSubstitutions.egg[item.name]) {
+                const originalName = item.name;
+                itemName = vegSubstitutions.egg[item.name];
+                wasSubstituted = true;
+                reason = `Replaced egg-based ${originalName} with ${itemName} for Vegetarian preference.`;
+                substitutionLogs.push(reason);
+              }
+            } else if (dietPref === 'eggtarian') {
+              if (eggtarianSubstitutions[item.name]) {
+                const originalName = item.name;
+                itemName = eggtarianSubstitutions[item.name];
+                wasSubstituted = true;
+                reason = `Replaced non-veg ${originalName} with ${itemName} for Eggitarian preference.`;
+                substitutionLogs.push(reason);
+              } else if (vegSubstitutions.nonVeg[item.name]) {
+                const originalName = item.name;
+                itemName = vegSubstitutions.nonVeg[item.name];
+                wasSubstituted = true;
+                reason = `Replaced non-veg ${originalName} with ${itemName} for Eggitarian preference.`;
+                substitutionLogs.push(reason);
+              }
+            }
+
+            let rawQty = baseQty * scaleFactor;
+            let scaledQty = roundQuantity(rawQty, item.unit);
+            let calDensity = baseCal / baseQty;
+            let itemCalories = Math.round(scaledQty * calDensity);
+
+            // 2. Allergy
+            if (allergies && Array.isArray(allergies)) {
+              for (const userAllergen of allergies) {
+                const userAllergenLower = userAllergen.toLowerCase();
+                let hasAllergen = item.allergens.includes(userAllergenLower);
+                if (itemName.toLowerCase().includes('paneer') && userAllergenLower === 'dairy') hasAllergen = true;
+                if (itemName.toLowerCase().includes('egg') && userAllergenLower === 'egg') hasAllergen = true;
+                if (itemName.toLowerCase().includes('milk') && userAllergenLower === 'dairy') hasAllergen = true;
+
+                if (hasAllergen) {
+                  const subDict = allergySubstitutions[userAllergenLower];
+                  let matchedSub = null;
+                  if (subDict) {
+                    if (subDict[itemName]) matchedSub = subDict[itemName];
+                    else if (subDict[item.name]) matchedSub = subDict[item.name];
+                    else if (userAllergenLower === 'dairy' && itemName.toLowerCase().includes('paneer')) matchedSub = 'Tofu (Soy)';
+                  }
+
+                  if (matchedSub) {
+                    const prevName = itemName;
+                    itemName = matchedSub;
+                    wasSubstituted = true;
+                    reason = `Replaced ${prevName} with ${itemName} due to ${userAllergen} allergy.`;
+                    substitutionLogs.push(reason);
+                    break;
+                  }
+                }
+              }
+            }
+
+            mealItems.push({
+              name: itemName,
+              quantity: scaledQty,
+              unit: item.unit,
+              calories: itemCalories,
+              substituted: wasSubstituted,
+              reason: reason
+            });
+          }
+
+          processedDiet.push({
+            meal: mealName,
+            items: mealItems
+          });
+        }
+
+        // Exercise Plan
+        let exercisePlan = exercisePlans.normal;
+        if (pregnant && gender === 'female') exercisePlan = exercisePlans.pregnant;
+        else if (category === 'Underweight') exercisePlan = exercisePlans.underweight;
+        else if (category === 'Overweight' || category === 'Obese') exercisePlan = exercisePlans.overweight;
+
+        const report = {
+          bmi,
+          category,
+          bmr,
+          tdee,
+          targetCalories,
+          goal,
+          region,
+          isPregnant: pregnant && gender === 'female',
+          pregnancyMonth,
+          dietPref,
+          dietPlan: processedDiet,
+          exercisePlan,
+          substitutions: substitutionLogs
+        };
+
+        renderReport(report, true);
+    }
+
+    async function loadHistory() {
+        const historyTableBody = document.getElementById('history-table-body');
+        const historyCard = document.getElementById('history-card');
+        
+        let historyData = [];
+        let isHistoryOffline = false;
+
+        if (user && user.id !== 'guest') {
+            const apiHost = window.location.protocol === 'file:' ? 'http://127.0.0.1:3000' : '';
+            try {
+                const response = await fetch(`${apiHost}/api/history?userId=${user.id}`);
+                if (!response.ok) {
+                    throw new Error('Failed to fetch history');
+                }
+                const result = await response.json();
+                historyData = result.history || [];
+            } catch (err) {
+                console.warn('API history fetch failed, falling back to local offline history:', err);
+                isHistoryOffline = true;
+            }
+        } else {
+            isHistoryOffline = true;
+        }
+
+        if (isHistoryOffline) {
+            try {
+                historyData = JSON.parse(localStorage.getItem('offlineHistory') || '[]');
+            } catch (e) {
+                historyData = [];
+            }
+        }
+
+        // Show the history card
+        historyCard.style.display = 'block';
+
+        if (historyData.length === 0) {
+            historyTableBody.innerHTML = `
+                <tr>
+                    <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 24px 0;">
+                        No history records found. Perform a calculation to begin tracking your progress!
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        // Sort history: newest first
+        historyData.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+        // Populate table
+        historyTableBody.innerHTML = historyData.map(record => {
+            const date = new Date(record.timestamp);
+            const dateStr = date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) + 
+                            ' ' + date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+
+            let pillClass = 'pill-normal';
+            const cat = record.category || '';
+            if (cat.includes('Underweight')) pillClass = 'pill-underweight';
+            else if (cat.includes('Normal')) pillClass = 'pill-normal';
+            else if (cat.includes('Overweight')) pillClass = 'pill-overweight';
+            else if (cat.includes('Obese')) pillClass = 'pill-obese';
+
+            return `
+                <tr>
+                    <td style="font-size: 0.8rem; color: var(--text-muted);">${dateStr}</td>
+                    <td class="mono">${record.weight} kg</td>
+                    <td class="mono" style="font-weight: 600; color: var(--mint);">${record.bmi}</td>
+                    <td><span class="history-badge ${pillClass}">${record.category}</span></td>
+                    <td class="mono">${record.targetCalories} kcal</td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    try {
+        if (reportStr) {
+            // Render via server response
+            const report = JSON.parse(reportStr);
+            renderReport(report, false);
+        } else {
+            loadFallback();
+        }
+    } catch (err) {
+        console.error("Dashboard error, falling back:", err);
+        loadFallback();
+    }
+
+    // Load BMI progress history on start
+    loadHistory();
+</script>
+</body>
+</html>
